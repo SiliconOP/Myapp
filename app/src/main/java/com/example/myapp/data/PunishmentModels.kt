@@ -6,19 +6,6 @@ import java.util.Locale
 
 /** 娱乐额度与受限应用配置。 */
 object PunishmentConfig {
-    const val BASE_ALLOWANCE_MINUTES = 180
-
-    /** 每天 20:30 之后解除所有娱乐限制。 */
-    const val RESTRICTION_END_HOUR = 20
-    const val RESTRICTION_END_MINUTE = 30
-
-    /** 达到额度后限制的应用包名（哔哩哔哩 / 小红书）。 */
-    val RESTRICTED_PACKAGES = setOf(
-        "com.bilibili.app.in",
-        "tv.danmaku.bili",
-        "com.xingin.xhs"
-    )
-
     /** 手机使用统计中的娱乐应用包名。 */
     private val ENTERTAINMENT_PACKAGES = setOf(
         "com.bilibili.app.in",

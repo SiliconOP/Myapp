@@ -5,10 +5,9 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import com.example.myapp.receiver.PunishmentReceiver
-import java.util.Calendar
 
 /**
- * 娱乐限制流程的门面：定时补齐手机与电脑记录，并为无障碍服务提供限制判断。
+ * 使用情况同步流程的门面：定时补齐手机与电脑记录。
  */
 object PunishmentManager {
 
@@ -28,49 +27,6 @@ object PunishmentManager {
 
     private fun ensureLoaded(context: Context) {
         if (usageStore == null) usageStore = UsageStore(context)
-    }
-
-    fun dailyAllowance(): Int = PunishmentConfig.BASE_ALLOWANCE_MINUTES
-
-    /** 某天是否已用尽额度（该天记录娱乐合计 >= 3 小时） */
-    fun isRestrictionActiveOnDate(context: Context, date: String): Boolean {
-        if (date == PunishmentDate.today() && pastRestrictionCutoff()) return false
-        ensureLoaded(context)
-        val ent = usageStore!!.loadRecords(date)
-            .filter { it.device == "phone" || it.device == "computer" }
-            .sumOf { it.entertainmentMinutes }
-        return ent >= PunishmentConfig.BASE_ALLOWANCE_MINUTES
-    }
-
-    /** 无障碍服务用：当天娱乐合计（手机实时 + 电脑记录）>= 3 小时，且包名在受限名单 */
-    fun isRestrictionActive(context: Context, packageName: String): Boolean {
-        if (pastRestrictionCutoff()) return false
-        if (packageName !in PunishmentConfig.RESTRICTED_PACKAGES) return false
-        ensureLoaded(context)
-        val today = PunishmentDate.today()
-        val records = usageStore!!.loadRecords(today)
-        val phoneEnt = if (UsageCollector.hasUsageAccess(context)) {
-            UsageCollector.readDayUsage(context, today)
-                .filter { PunishmentConfig.isEntertainment(it.first, "phone") }
-                .sumOf { it.second }
-        } else {
-            records.filter { it.device == "phone" }.sumOf { it.entertainmentMinutes }
-        }
-        val computerEnt = records.filter { it.device == "computer" }
-            .sumOf { it.entertainmentMinutes }
-        return phoneEnt + computerEnt >= PunishmentConfig.BASE_ALLOWANCE_MINUTES
-    }
-
-    /** 是否已过 20:30（之后解除所有娱乐限制） */
-    private fun pastRestrictionCutoff(): Boolean {
-        val now = Calendar.getInstance()
-        val cutoff = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, PunishmentConfig.RESTRICTION_END_HOUR)
-            set(Calendar.MINUTE, PunishmentConfig.RESTRICTION_END_MINUTE)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }
-        return now.after(cutoff)
     }
 
     /** 若今天还没有手机记录，尝试用 UsageStatsManager 自动读取补上 */

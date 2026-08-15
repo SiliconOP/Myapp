@@ -283,14 +283,6 @@
                         android:gravity="center"
                         android:textSize="13sp" />
 
-                    <TextView
-                        android:id="@+id/tv_allowance"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:gravity="center"
-                        android:textSize="13sp" />
-
                     <!-- 电脑 / 移动端 卡片 -->
                     <LinearLayout
                         android:layout_width="match_parent"

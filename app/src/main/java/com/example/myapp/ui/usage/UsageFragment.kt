@@ -21,7 +21,6 @@ import androidx.fragment.app.Fragment
 import com.example.myapp.R
 import com.example.myapp.data.ComputerSync
 import com.example.myapp.data.PunishmentConfig
-import com.example.myapp.data.PunishmentManager
 import com.example.myapp.data.UsageCollector
 import com.example.myapp.data.UsageRecord
 import com.example.myapp.data.UsageStore
@@ -52,7 +51,6 @@ class UsageFragment : Fragment() {
     private var tvTotalLabel: TextView? = null
     private var tvTotalBig: TextView? = null
     private var tvTotalSub: TextView? = null
-    private var tvAllowance: TextView? = null
     private var tvCardPcValue: TextView? = null
     private var tvCardPcSub1: TextView? = null
     private var tvCardPcSub2: TextView? = null
@@ -103,7 +101,6 @@ class UsageFragment : Fragment() {
         tvTotalLabel = view.findViewById(R.id.tv_total_label)
         tvTotalBig = view.findViewById(R.id.tv_total_big)
         tvTotalSub = view.findViewById(R.id.tv_total_sub)
-        tvAllowance = view.findViewById(R.id.tv_allowance)
         tvCardPcValue = view.findViewById(R.id.tv_card_pc_value)
         tvCardPcSub1 = view.findViewById(R.id.tv_card_pc_sub1)
         tvCardPcSub2 = view.findViewById(R.id.tv_card_pc_sub2)
@@ -442,7 +439,6 @@ class UsageFragment : Fragment() {
             records = records
         )
         renderDayDetail(date, records, groups)
-        setAllowanceLine(date, groups.entTotal)
     }
 
     /** 本周：柱状图 = 周一至周日每天总时长，明细 = 本周分组汇总 */
@@ -463,7 +459,6 @@ class UsageFragment : Fragment() {
 
         chartGroupRow?.visibility = View.GONE
         chartWeek?.visibility = View.VISIBLE
-        tvAllowance?.visibility = View.GONE
         val dayLabels = listOf("一", "二", "三", "四", "五", "六", "日")
         chartWeek?.setData(
             dates.mapIndexed { i, d ->
@@ -482,21 +477,6 @@ class UsageFragment : Fragment() {
             records = records
         )
         renderWeekDetail(records, groups)
-    }
-
-    /** 娱乐额度总览行（仅本日/指定日期模式） */
-    @SuppressLint("SetTextI18n")
-    private fun setAllowanceLine(date: String, entTotal: Int) {
-        val tv = tvAllowance ?: return
-        tv.visibility = View.VISIBLE
-        val allowance = PunishmentManager.dailyAllowance()
-        val overrun = maxOf(0, entTotal - allowance)
-        tv.text = "今日娱乐额度：${formatMinutes(allowance)}" +
-            " ｜ 实际 ${formatMinutes(entTotal)}" +
-            " ｜ 超时 ${formatMinutes(overrun)}"
-        if (PunishmentManager.isRestrictionActiveOnDate(requireContext(), date)) {
-            tv.text = tv.text.toString() + "\n" + getString(R.string.usage_restriction_hint)
-        }
     }
 
     /** 日历选中的日期 */

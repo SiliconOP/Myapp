@@ -1,0 +1,59 @@
+<resources>
+    <string name="app_name">Myapp</string>
+
+    <!-- 底部导航栏 -->
+    <string name="tab_courses">课程</string>
+    <string name="tab_report">日报</string>
+    <string name="tab_settings">设置</string>
+    <string name="tab_usage">使用情况</string>
+
+    <!-- 课程页 -->
+    <string name="courses_back">返回</string>
+    <string name="courses_empty">这个文件夹里还没有内容</string>
+
+    <!-- 设置页占位提示 -->
+    <string name="settings_hint">这里是设置页，后续在这里放置应用设置项</string>
+
+    <!-- 使用情况页 -->
+    <string name="usage_subtitle">选择设备并上传使用时长截图，AI 解析当日使用情况</string>
+    <string name="usage_landing_subtitle">读取今日使用时长，或查看每日汇总</string>
+    <string name="usage_upload_today">读取当日使用情况</string>
+    <string name="usage_usage_stats">使用统计</string>
+    <string name="usage_upload_empty">今日还未记录</string>
+    <string name="usage_upload_count">今日已记录：%1$d/2 台设备</string>
+    <string name="usage_github_title">GitHub 配置（电脑 JSON 中转）</string>
+    <string name="usage_github_owner_hint">仓库所有者 owner</string>
+    <string name="usage_github_repo_hint">仓库名 repo</string>
+    <string name="usage_github_token_hint">Token（私有仓库需要）</string>
+    <string name="usage_github_save">保存</string>
+    <string name="usage_github_missing">请填写仓库所有者和仓库名</string>
+    <string name="usage_github_saved">GitHub 配置已保存</string>
+    <string name="usage_gh_sync">从 GitHub 同步电脑数据</string>
+    <string name="usage_gh_sync_ok">已同步电脑数据</string>
+    <string name="usage_gh_sync_fail">同步失败，请检查 GitHub / DeepSeek 配置</string>
+    <string name="usage_auto_read">自动读取手机使用情况</string>
+    <string name="usage_auto_read_hint">需先在系统设置中开启「使用情况访问」权限</string>
+    <string name="usage_auto_read_permission">需要先开启“使用情况访问权限”，即将跳转设置</string>
+    <string name="usage_auto_read_ok">已自动读取手机使用情况</string>
+    <string name="usage_auto_read_empty">今天还没有可读取的使用数据</string>
+    <string name="usage_stats_title">每日统计</string>
+    <string name="usage_stats_empty">这一天还没有记录</string>
+    <string name="usage_history">历史记录</string>
+    <string name="usage_period_today">本日</string>
+    <string name="usage_period_week">本周</string>
+    <string name="usage_card_pc">电脑</string>
+    <string name="usage_card_mobile">手机</string>
+    <string name="usage_detail">详细</string>
+    <string name="usage_detail_hide">收起</string>
+    <string name="usage_calendar_hint">有记录的日期显示为蓝色圆点，点选查看当天</string>
+    <string name="accessibility_label">娱乐额度限制</string>
+    <string name="accessibility_description">用于娱乐超时惩罚：当哔哩哔哩、小红书当天被限制时，检测到它们进入前台会自动退出。</string>
+    <string name="restriction_block_toast">娱乐额度已触底，该应用今日受限</string>
+    <string name="usage_restriction_hint">娱乐受限：哔哩哔哩 / 小红书 今日不可用</string>
+
+    <!-- 日报页 -->
+    <string name="report_load_error">加载失败，请检查网络后重试</string>
+    <string name="report_retry">重试</string>
+    <string name="report_refresh">刷新</string>
+    <string name="report_refresh_failed">刷新失败，请检查网络后重试</string>
+</resources>

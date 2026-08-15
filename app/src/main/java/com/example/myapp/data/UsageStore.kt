@@ -7,7 +7,7 @@ import java.io.File
 
 /**
  * 使用时长记录的本地存储：
- * 每条记录保存为 日期/设备.json（例如 usage_records/2026-08-05/tablet.json），
+ * 每条记录保存为 日期/设备.json（例如 usage_records/2026-08-05/phone.json），
  * 支持按日期读取全部设备记录，用于每日汇总。
  */
 class UsageStore(context: Context) {

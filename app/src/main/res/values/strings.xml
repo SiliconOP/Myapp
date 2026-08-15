@@ -15,8 +15,6 @@
     <string name="settings_hint">这里是设置页，后续在这里放置应用设置项</string>
 
     <!-- 使用情况页 -->
-    <string name="usage_subtitle">选择设备并上传使用时长截图，AI 解析当日使用情况</string>
-    <string name="usage_landing_subtitle">读取今日使用时长，或查看每日汇总</string>
     <string name="usage_upload_today">读取当日使用情况</string>
     <string name="usage_usage_stats">使用统计</string>
     <string name="usage_upload_empty">今日还未记录</string>
@@ -30,13 +28,12 @@
     <string name="usage_github_saved">GitHub 配置已保存</string>
     <string name="usage_gh_sync">从 GitHub 同步电脑数据</string>
     <string name="usage_gh_sync_ok">已同步电脑数据</string>
-    <string name="usage_gh_sync_fail">同步失败，请检查 GitHub / DeepSeek 配置</string>
+    <string name="usage_gh_sync_fail">同步失败，请检查 GitHub 配置与网络</string>
     <string name="usage_auto_read">自动读取手机使用情况</string>
     <string name="usage_auto_read_hint">需先在系统设置中开启「使用情况访问」权限</string>
     <string name="usage_auto_read_permission">需要先开启“使用情况访问权限”，即将跳转设置</string>
     <string name="usage_auto_read_ok">已自动读取手机使用情况</string>
     <string name="usage_auto_read_empty">今天还没有可读取的使用数据</string>
-    <string name="usage_stats_title">每日统计</string>
     <string name="usage_stats_empty">这一天还没有记录</string>
     <string name="usage_history">历史记录</string>
     <string name="usage_period_today">本日</string>
@@ -44,7 +41,6 @@
     <string name="usage_card_pc">电脑</string>
     <string name="usage_card_mobile">手机</string>
     <string name="usage_detail">详细</string>
-    <string name="usage_detail_hide">收起</string>
     <string name="usage_calendar_hint">有记录的日期显示为蓝色圆点，点选查看当天</string>
     <string name="accessibility_label">娱乐额度限制</string>
     <string name="accessibility_description">用于娱乐超时惩罚：当哔哩哔哩、小红书当天被限制时，检测到它们进入前台会自动退出。</string>

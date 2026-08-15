@@ -10,12 +10,11 @@ import android.os.Process
 import android.util.Log
 import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Date
 import java.util.Locale
 
 /**
  * 手机端自动读取：用系统 UsageStatsManager 读取各应用当天前台时长，
- * 生成手机使用记录（替代截图上传）。
+ * 生成当天的手机使用记录。
  */
 object UsageCollector {
 
@@ -98,17 +97,9 @@ object UsageCollector {
         val record = UsageRecord(
             date = date,
             device = "phone",
-            deviceName = "手机",
             totalMinutes = total,
-            categoriesSum = total,
             categories = entries,
-            pageType = "usage_stats",
-            notes = "自动读取（UsageStatsManager）",
-            entertainmentMinutes = entertainment,
-            dailyLimit = PunishmentConfig.BASE_ALLOWANCE_MINUTES,
-            tolerance = 0,
-            overrun = maxOf(0, entertainment - PunishmentConfig.BASE_ALLOWANCE_MINUTES),
-            generatedAt = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date())
+            entertainmentMinutes = entertainment
         )
         return UsageStore(context).saveRecord(record)
     }

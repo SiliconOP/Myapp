@@ -31,33 +31,10 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * 使用情况：首页两个大按钮（读取当日使用情况 / 使用统计）。
- * - 读取当日使用情况：手机用系统使用情况自动读取，电脑从 GitHub 同步 JSON 后由 DeepSeek 总结；
- * - 使用统计：按日期汇总三台设备的使用时长。
+ * 使用情况：首页提供当日读取与历史统计。
+ * 手机数据来自系统使用情况，电脑数据来自 GitHub 上的采集器 JSON。
  */
 class UsageFragment : Fragment() {
-
-    companion object {
-        private const val TAG = "UsageFragment"
-        private const val PREFS_NAME = "usage_prefs"
-
-        // 电脑 JSON 总结使用 DeepSeek
-        private const val DEEPSEEK_URL = "https://api.deepseek.com/v1/chat/completions"
-        private const val DEEPSEEK_MODEL = "deepseek-v4-flash"
-        private const val DEEPSEEK_PROMPT = """
-请根据上面这份 JSON 汇总电脑使用情况，只输出一个 JSON 对象，不要输出其他文字，不要用 markdown 代码块：
-{
-  "is_screen_time": true,
-  "page_type": "computer",
-  "total_text": "总时长原文，例如 2小时18分钟",
-  "total_minutes": 数字,
-  "categories": [{"name": "应用名", "minutes": 数字}],
-  "notes": "统计说明，没有则留空字符串"
-}
-要求：总时长 = 所有应用 seconds 之和，换算成分钟并四舍五入；categories 按应用列出 minutes（四舍五入，只列大于 0 的）；不要编造数据。
-"""
-
-    }
 
     private var landingView: View? = null
     private var uploadView: View? = null
@@ -187,7 +164,6 @@ class UsageFragment : Fragment() {
                 Toast.LENGTH_SHORT
             ).show()
             if (ok) {
-                PunishmentManager.refreshToday(requireContext())
                 shownDate = today()
                 currentPeriod = "today"
                 updatePeriodButtons()
@@ -232,7 +208,6 @@ class UsageFragment : Fragment() {
                         Toast.LENGTH_SHORT
                     ).show()
                     if (ok) {
-                        PunishmentManager.refreshToday(requireContext())
                         shownDate = today()
                         currentPeriod = "today"
                         updatePeriodButtons()
@@ -343,7 +318,7 @@ class UsageFragment : Fragment() {
                 detailView?.visibility == View.VISIBLE)
     }
 
-    /** 今日上传状态：3 台设备都传了就淡化按钮，但仍可进入 */
+    /** 手机和电脑都已有记录时淡化按钮，但仍可进入。 */
     private fun refreshLandingStatus() {
         val records = usageStore?.loadRecords(today()).orEmpty()
         val deviceCount = records.map { it.device }.count { it == "phone" || it == "computer" }
@@ -514,7 +489,7 @@ class UsageFragment : Fragment() {
     private fun setAllowanceLine(date: String, entTotal: Int) {
         val tv = tvAllowance ?: return
         tv.visibility = View.VISIBLE
-        val allowance = PunishmentManager.allowanceForDate(requireContext(), date)
+        val allowance = PunishmentManager.dailyAllowance()
         val overrun = maxOf(0, entTotal - allowance)
         tv.text = "今日娱乐额度：${formatMinutes(allowance)}" +
             " ｜ 实际 ${formatMinutes(entTotal)}" +
@@ -607,7 +582,7 @@ class UsageFragment : Fragment() {
                 sb.append("  ").append(name).append("：").append(minutes).append("分钟\n")
             }
         }
-        sb.append("娱乐合计（三端）：").append(formatMinutes(g.entTotal))
+        sb.append("娱乐合计（手机与电脑）：").append(formatMinutes(g.entTotal))
         tv.text = sb.toString()
     }
 

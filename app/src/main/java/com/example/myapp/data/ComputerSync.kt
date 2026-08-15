@@ -5,9 +5,6 @@ import android.util.Log
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import kotlin.math.round
 
 /**
@@ -92,17 +89,9 @@ object ComputerSync {
         val record = UsageRecord(
             date = date,
             device = "computer",
-            deviceName = "电脑",
             totalMinutes = total,
-            categoriesSum = categories.sumOf { it.second },
             categories = categories.sortedByDescending { it.second },
-            pageType = "computer",
-            notes = "GitHub 自动同步（直接解析）",
-            entertainmentMinutes = entertainment,
-            dailyLimit = PunishmentConfig.BASE_ALLOWANCE_MINUTES,
-            tolerance = 0,
-            overrun = maxOf(0, entertainment - PunishmentConfig.BASE_ALLOWANCE_MINUTES),
-            generatedAt = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date())
+            entertainmentMinutes = entertainment
         )
         return UsageStore(context).saveRecord(record)
     }

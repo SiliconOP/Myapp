@@ -20,7 +20,7 @@ import com.example.myapp.ui.usage.UsageFragment
 import com.google.android.material.bottomnavigation.BottomNavigationView
 
 /**
- * 应用的主界面：负责底部导航栏，以及三个页面（首页 / 日报 / 设置）之间的切换。
+ * 应用主界面：负责四个底部导航页面之间的切换。
  */
 class MainActivity : AppCompatActivity() {
 
@@ -36,7 +36,7 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
 
-        // 娱乐惩罚：初始化定时检测与补结算，并申请通知权限
+        // 初始化使用情况同步与娱乐限制，并申请前台服务通知权限
         PunishmentManager.init(this)
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=

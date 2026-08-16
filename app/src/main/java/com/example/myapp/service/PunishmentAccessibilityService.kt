@@ -34,9 +34,11 @@ class PunishmentAccessibilityService : AccessibilityService() {
                 return
             }
             val status = store.status(pkg)
-            if (status?.phase == RestrictionPhase.OPEN || status == null) {
+            if (status == null || status.phase == RestrictionPhase.OPEN || status.phase == RestrictionPhase.UNLOCKED) {
                 stopBlocking()
-                scheduleExpiry(pkg)
+                if (status?.phase == RestrictionPhase.OPEN || status?.phase == RestrictionPhase.UNLOCKED) {
+                    scheduleExpiry(pkg)
+                }
                 return
             }
             performGlobalAction(GLOBAL_ACTION_BACK)
@@ -48,12 +50,14 @@ class PunishmentAccessibilityService : AccessibilityService() {
         override fun run() {
             val pkg = expiryPackage ?: return
             val status = store.status(pkg)
-            if (status?.phase == RestrictionPhase.OPEN) {
+            if (status?.phase == RestrictionPhase.OPEN || status?.phase == RestrictionPhase.UNLOCKED) {
                 handler.postDelayed(this, status.remainingMs.coerceAtLeast(EXPIRY_CHECK_DELAY_MS))
                 return
             }
             expiryPackage = null
-            if (currentForegroundPackage() == pkg && status?.phase == RestrictionPhase.RESTRICTED) {
+            if (currentForegroundPackage() == pkg &&
+                (status?.phase == RestrictionPhase.RESTRICTED || status?.phase == RestrictionPhase.WAITING)
+            ) {
                 startBlocking(pkg)
             }
         }
@@ -82,6 +86,10 @@ class PunishmentAccessibilityService : AccessibilityService() {
                 stopBlocking()
                 scheduleExpiry(pkg)
             }
+            RestrictionPhase.UNLOCKED -> {
+                stopBlocking()
+                scheduleExpiry(pkg)
+            }
             null -> Unit
         }
     }
@@ -106,7 +114,7 @@ class PunishmentAccessibilityService : AccessibilityService() {
 
     private fun scheduleExpiry(pkg: String) {
         val status = store.status(pkg) ?: return
-        if (status.phase != RestrictionPhase.OPEN) return
+        if (status.phase != RestrictionPhase.OPEN && status.phase != RestrictionPhase.UNLOCKED) return
         expiryPackage = pkg
         handler.removeCallbacks(expiryChecker)
         handler.postDelayed(expiryChecker, status.remainingMs.coerceAtLeast(EXPIRY_CHECK_DELAY_MS))

@@ -1,7 +1,7 @@
 package com.example.myapp.data
 
 /** 当前应用限制阶段。 */
-enum class RestrictionPhase { RESTRICTED, WAITING, OPEN }
+enum class RestrictionPhase { RESTRICTED, WAITING, OPEN, UNLOCKED }
 
 data class RestrictionSession(
     val waitUntilEpochMs: Long,
@@ -14,10 +14,14 @@ data class RestrictionStatus(
     val remainingMs: Long
 )
 
-enum class RequestResult { STARTED, NOT_SELECTED, ALREADY_ACTIVE, INVALID_DURATION }
+enum class RequestResult { STARTED, NOT_SELECTED, ALREADY_ACTIVE, INVALID_DURATION, GLOBALLY_UNLOCKED }
 
 object RestrictionConfig {
     const val WAIT_DURATION_MS = 5 * 60 * 1000L
+    const val DAILY_UNLOCK_START_HOUR = 20
+    const val DAILY_UNLOCK_START_MINUTE = 30
+    const val DAILY_UNLOCK_END_HOUR = 8
+    const val DAILY_UNLOCK_END_MINUTE = 30
     val OPEN_DURATION_OPTIONS_MINUTES = listOf(5, 15, 30, 60)
 
     /** 必须始终处于受限列表的娱乐应用包名（覆盖哔哩哔哩常见包名变体）。 */

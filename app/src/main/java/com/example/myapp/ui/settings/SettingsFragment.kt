@@ -112,6 +112,7 @@ class SettingsFragment : Fragment() {
                 RestrictionPhase.RESTRICTED -> getString(R.string.restriction_status_restricted)
                 RestrictionPhase.WAITING -> getString(R.string.restriction_status_waiting, formatRemaining(remaining))
                 RestrictionPhase.OPEN -> getString(R.string.restriction_status_open, formatRemaining(remaining))
+                RestrictionPhase.UNLOCKED -> getString(R.string.restriction_status_unlocked, formatRemaining(remaining))
             }
             RestrictedAppRow(packageName, label, phase, statusText, phase == RestrictionPhase.RESTRICTED)
         }.sortedBy { it.label.lowercase(Locale.getDefault()) }
@@ -192,6 +193,7 @@ class SettingsFragment : Fragment() {
                         refresh()
                     }
                     RequestResult.ALREADY_ACTIVE -> Toast.makeText(requireContext(), R.string.restriction_already_active, Toast.LENGTH_SHORT).show()
+                    RequestResult.GLOBALLY_UNLOCKED -> Toast.makeText(requireContext(), R.string.restriction_globally_unlocked, Toast.LENGTH_SHORT).show()
                     else -> Toast.makeText(requireContext(), R.string.restriction_request_failed, Toast.LENGTH_SHORT).show()
                 }
             }

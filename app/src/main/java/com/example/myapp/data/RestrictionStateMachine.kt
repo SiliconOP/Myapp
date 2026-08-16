@@ -8,6 +8,12 @@ object RestrictionStateMachine {
         nowEpochMs: Long
     ): RestrictionStatus? {
         if (!selected) return null
+        if (RestrictionSchedule.isDailyUnlockWindow(nowEpochMs)) {
+            return RestrictionStatus(
+                RestrictionPhase.UNLOCKED,
+                RestrictionSchedule.millisUntilDailyUnlockEnds(nowEpochMs)
+            )
+        }
         if (session == null || nowEpochMs >= session.openUntilEpochMs) {
             return RestrictionStatus(RestrictionPhase.RESTRICTED, 0L)
         }

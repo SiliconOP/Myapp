@@ -36,7 +36,8 @@ class RestrictionStore(context: Context) {
     fun updateSelectedPackages(requested: Set<String>, nowEpochMs: Long = now()): Set<String> {
         val locked = selectedPackages().filterTo(mutableSetOf()) { packageName ->
             val phase = status(packageName, nowEpochMs)?.phase
-            phase == RestrictionPhase.WAITING || phase == RestrictionPhase.OPEN
+            val sessionActive = session(packageName)?.let { nowEpochMs < it.openUntilEpochMs } == true
+            sessionActive || phase == RestrictionPhase.WAITING || phase == RestrictionPhase.OPEN
         }
         val finalSelection = requested + locked + RestrictionConfig.MANDATORY_PACKAGES
         preferences.edit().putStringSet(KEY_SELECTED_PACKAGES, finalSelection).commit()
@@ -74,6 +75,9 @@ class RestrictionStore(context: Context) {
         if (packageName !in selectedPackages()) return RequestResult.NOT_SELECTED
         if (durationMinutes !in RestrictionConfig.OPEN_DURATION_OPTIONS_MINUTES) {
             return RequestResult.INVALID_DURATION
+        }
+        if (RestrictionSchedule.isDailyUnlockWindow(submittedAtEpochMs)) {
+            return RequestResult.GLOBALLY_UNLOCKED
         }
         val current = status(packageName, submittedAtEpochMs)
         if (current?.phase == RestrictionPhase.WAITING || current?.phase == RestrictionPhase.OPEN) {

@@ -13,10 +13,17 @@ import com.example.myapp.service.UsageMonitorService
 class PunishmentReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
-            PunishmentManager.ACTION_CHECK_SYNC -> Thread {
-                PunishmentManager.ensurePhoneRecord(context)
-                PunishmentManager.ensureComputerRecord(context)
-            }.start()
+            PunishmentManager.ACTION_CHECK_SYNC -> {
+                val pendingResult = goAsync()
+                Thread {
+                    try {
+                        PunishmentManager.ensurePhoneRecord(context)
+                        PunishmentManager.ensureComputerRecord(context)
+                    } finally {
+                        pendingResult.finish()
+                    }
+                }.start()
+            }
             Intent.ACTION_BOOT_COMPLETED -> {
                 PunishmentManager.init(context)
                 // 开机后拉起常驻服务

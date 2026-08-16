@@ -2,6 +2,9 @@ package com.example.myapp.data
 
 import android.content.Context
 import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /** 受限应用与申请时间的本地持久化。 */
 class RestrictionStore(context: Context) {
@@ -12,6 +15,7 @@ class RestrictionStore(context: Context) {
         private const val PREFERENCES_NAME = "restriction_prefs"
         private const val KEY_SELECTED_PACKAGES = "selected_packages"
         private const val KEY_SESSIONS = "sessions"
+        private const val KEY_REQUEST_COUNTS = "request_counts"
         private const val KEY_WAIT_UNTIL = "wait_until"
         private const val KEY_OPEN_UNTIL = "open_until"
         private const val KEY_DURATION_MINUTES = "duration_minutes"
@@ -83,9 +87,19 @@ class RestrictionStore(context: Context) {
             put(KEY_OPEN_UNTIL, openUntil)
             put(KEY_DURATION_MINUTES, durationMinutes)
         })
-        preferences.edit().putString(KEY_SESSIONS, sessions.toString()).commit()
+        val requestDate = dateForEpoch(submittedAtEpochMs)
+        val requestCounts = readRequestCounts()
+        requestCounts.put(requestDate, requestCounts.optInt(requestDate, 0) + 1)
+        preferences.edit()
+            .putString(KEY_SESSIONS, sessions.toString())
+            .putString(KEY_REQUEST_COUNTS, requestCounts.toString())
+            .commit()
         return RequestResult.STARTED
     }
+
+    /** 某天成功提交的开放申请次数。等待或开放期间的重复申请不会计入。 */
+    @Synchronized
+    fun openRequestCount(date: String): Int = readRequestCounts().optInt(date, 0)
 
     @Synchronized
     fun clearExpired(nowEpochMs: Long = now()) {
@@ -110,6 +124,15 @@ class RestrictionStore(context: Context) {
     } catch (_: Exception) {
         JSONObject()
     }
+
+    private fun readRequestCounts(): JSONObject = try {
+        JSONObject(preferences.getString(KEY_REQUEST_COUNTS, "{}").orEmpty())
+    } catch (_: Exception) {
+        JSONObject()
+    }
+
+    private fun dateForEpoch(epochMs: Long): String =
+        SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date(epochMs))
 
     private fun now(): Long = System.currentTimeMillis()
 }

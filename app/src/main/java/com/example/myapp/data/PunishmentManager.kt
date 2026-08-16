@@ -29,13 +29,10 @@ object PunishmentManager {
         if (usageStore == null) usageStore = UsageStore(context)
     }
 
-    /** 若今天还没有手机记录，尝试用 UsageStatsManager 自动读取补上 */
+    /** 每次同步都刷新当天手机记录，避免第一次读取后整天数据停滞。 */
     fun ensurePhoneRecord(context: Context) {
         ensureLoaded(context)
-        val today = PunishmentDate.today()
-        if (usageStore!!.loadRecords(today).none { it.device == "phone" }) {
-            UsageCollector.collectToday(context)
-        }
+        UsageCollector.collectToday(context)
     }
 
     /** 若今天还没有电脑记录，尝试从 GitHub 拉取电脑 JSON 并解析保存 */

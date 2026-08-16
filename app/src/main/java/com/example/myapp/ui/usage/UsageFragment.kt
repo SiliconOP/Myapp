@@ -21,6 +21,7 @@ import androidx.fragment.app.Fragment
 import com.example.myapp.R
 import com.example.myapp.data.ComputerSync
 import com.example.myapp.data.PunishmentConfig
+import com.example.myapp.data.RestrictionStore
 import com.example.myapp.data.UsageCollector
 import com.example.myapp.data.UsageRecord
 import com.example.myapp.data.UsageStore
@@ -44,6 +45,7 @@ class UsageFragment : Fragment() {
     private var tvUploadStatus: TextView? = null
 
     private var usageStore: UsageStore? = null
+    private var restrictionStore: RestrictionStore? = null
     private var btnToday: Button? = null
     private var btnWeek: Button? = null
     private var btnHistory: Button? = null
@@ -51,6 +53,7 @@ class UsageFragment : Fragment() {
     private var tvTotalLabel: TextView? = null
     private var tvTotalBig: TextView? = null
     private var tvTotalSub: TextView? = null
+    private var tvRestrictionRequests: TextView? = null
     private var tvCardPcValue: TextView? = null
     private var tvCardPcSub1: TextView? = null
     private var tvCardPcSub2: TextView? = null
@@ -75,6 +78,8 @@ class UsageFragment : Fragment() {
     private var shownDate = ""
     private var calendarYear = 0
     private var calendarMonth = 0
+    private var waitingForUsagePermission = false
+    private var usageReadInProgress = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -89,6 +94,7 @@ class UsageFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         usageStore = UsageStore(requireContext())
+        restrictionStore = RestrictionStore(requireContext())
         landingView = view.findViewById(R.id.landing_view)
         uploadView = view.findViewById(R.id.upload_view)
         statsView = view.findViewById(R.id.stats_view)
@@ -101,6 +107,7 @@ class UsageFragment : Fragment() {
         tvTotalLabel = view.findViewById(R.id.tv_total_label)
         tvTotalBig = view.findViewById(R.id.tv_total_big)
         tvTotalSub = view.findViewById(R.id.tv_total_sub)
+        tvRestrictionRequests = view.findViewById(R.id.tv_restriction_requests)
         tvCardPcValue = view.findViewById(R.id.tv_card_pc_value)
         tvCardPcSub1 = view.findViewById(R.id.tv_card_pc_sub1)
         tvCardPcSub2 = view.findViewById(R.id.tv_card_pc_sub2)
@@ -141,32 +148,7 @@ class UsageFragment : Fragment() {
 
         // 自动读取手机使用情况（UsageStatsManager）
         view.findViewById<Button>(R.id.btn_auto_read).setOnClickListener {
-            if (!UsageCollector.hasUsageAccess(requireContext())) {
-                Toast.makeText(
-                    requireContext(),
-                    R.string.usage_auto_read_permission,
-                    Toast.LENGTH_LONG
-                ).show()
-                try {
-                    startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
-                } catch (e: Exception) {
-                    // 部分 ROM 可能没有该设置页
-                }
-                return@setOnClickListener
-            }
-            val ok = UsageCollector.collectToday(requireContext())
-            Toast.makeText(
-                requireContext(),
-                if (ok) R.string.usage_auto_read_ok else R.string.usage_auto_read_empty,
-                Toast.LENGTH_SHORT
-            ).show()
-            if (ok) {
-                shownDate = today()
-                currentPeriod = "today"
-                updatePeriodButtons()
-                renderPeriod()
-                refreshLandingStatus()
-            }
+            startAutoRead(view, it as Button)
         }
 
         // GitHub 配置（电脑 JSON 中转）
@@ -260,6 +242,54 @@ class UsageFragment : Fragment() {
         updatePeriodButtons()
         renderPeriod()
         updateBackEnabled()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (waitingForUsagePermission && isAdded && UsageCollector.hasUsageAccess(requireContext())) {
+            waitingForUsagePermission = false
+            val root = view ?: return
+            root.findViewById<Button>(R.id.btn_auto_read)?.let { startAutoRead(root, it) }
+        }
+    }
+
+    private fun startAutoRead(root: View, button: Button) {
+        if (usageReadInProgress) return
+        val context = requireContext()
+        if (!UsageCollector.hasUsageAccess(context)) {
+            waitingForUsagePermission = true
+            Toast.makeText(context, R.string.usage_auto_read_permission, Toast.LENGTH_LONG).show()
+            try {
+                startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+            } catch (_: Exception) {
+                // 部分 ROM 可能没有该设置页
+            }
+            return
+        }
+
+        usageReadInProgress = true
+        button.isEnabled = false
+        val appContext = context.applicationContext
+        Thread {
+            val ok = UsageCollector.collectToday(appContext)
+            root.post {
+                usageReadInProgress = false
+                button.isEnabled = true
+                if (!isAdded) return@post
+                Toast.makeText(
+                    requireContext(),
+                    if (ok) R.string.usage_auto_read_ok else R.string.usage_auto_read_empty,
+                    Toast.LENGTH_SHORT
+                ).show()
+                if (ok) {
+                    shownDate = today()
+                    currentPeriod = "today"
+                    updatePeriodButtons()
+                    renderPeriod()
+                    refreshLandingStatus()
+                }
+            }
+        }.start()
     }
 
     override fun onHiddenChanged(hidden: Boolean) {
@@ -436,7 +466,8 @@ class UsageFragment : Fragment() {
             label = if (date == today()) "今日总使用" else "当日总使用",
             dateText = date,
             g = groups,
-            records = records
+            records = records,
+            requestCount = restrictionStore?.openRequestCount(date) ?: 0
         )
         renderDayDetail(date, records, groups)
     }
@@ -470,11 +501,13 @@ class UsageFragment : Fragment() {
             }
         )
         val groups = computeGroups(records)
+        val requestCount = dates.sumOf { restrictionStore?.openRequestCount(it) ?: 0 }
         updateOverview(
             label = "本周总使用",
             dateText = "${dates.first()} ~ ${dates.last()}",
             g = groups,
-            records = records
+            records = records,
+            requestCount = requestCount
         )
         renderWeekDetail(records, groups)
     }
@@ -498,9 +531,11 @@ class UsageFragment : Fragment() {
         label: String,
         dateText: String,
         g: GroupStats,
-        records: List<UsageRecord>
+        records: List<UsageRecord>,
+        requestCount: Int
     ) {
         tvTotalLabel?.text = label
+        tvRestrictionRequests?.text = getString(R.string.usage_restriction_requests, requestCount)
         if (records.isEmpty()) {
             tvTotalBig?.text = "—"
             tvTotalSub?.text = getString(R.string.usage_stats_empty)
@@ -562,6 +597,7 @@ class UsageFragment : Fragment() {
                 sb.append("  ").append(name).append("：").append(minutes).append("分钟\n")
             }
         }
+        sb.append("\n开放申请次数：").append(restrictionStore?.openRequestCount(date) ?: 0).append(" 次")
         sb.append("娱乐合计（手机与电脑）：").append(formatMinutes(g.entTotal))
         tv.text = sb.toString()
     }
@@ -594,6 +630,9 @@ class UsageFragment : Fragment() {
                 sb.append("  ").append(name).append("：").append(minutes).append("分钟\n")
             }
         }
+        val requestCount = records.map { it.date }.distinct()
+            .sumOf { restrictionStore?.openRequestCount(it) ?: 0 }
+        sb.append("\n开放申请次数：").append(requestCount).append(" 次")
         sb.append("娱乐合计（周）：").append(formatMinutes(g.entTotal))
         tv.text = sb.toString()
     }

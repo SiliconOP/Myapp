@@ -58,6 +58,7 @@
     <string name="usage_auto_read_ok">已自动读取手机使用情况</string>
     <string name="usage_auto_read_empty">今天还没有可读取的使用数据</string>
     <string name="usage_stats_empty">这一天还没有记录</string>
+    <string name="usage_restriction_requests">开放申请：%1$d 次</string>
     <string name="usage_history">历史记录</string>
     <string name="usage_period_today">本日</string>
     <string name="usage_period_week">本周</string>

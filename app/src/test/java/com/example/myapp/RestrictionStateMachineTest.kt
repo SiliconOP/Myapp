@@ -1,6 +1,7 @@
 package com.example.myapp
 
 import com.example.myapp.data.RestrictionPhase
+import com.example.myapp.data.RestrictionConfig
 import com.example.myapp.data.RestrictionSession
 import com.example.myapp.data.RestrictionStateMachine
 import org.junit.Assert.assertEquals
@@ -42,5 +43,13 @@ class RestrictionStateMachineTest {
         val other = RestrictionSession(2_000L, 2_600L, 10)
         assertEquals(RestrictionPhase.WAITING, RestrictionStateMachine.status(true, session, 1_100L)?.phase)
         assertEquals(RestrictionPhase.WAITING, RestrictionStateMachine.status(true, other, 1_100L)?.phase)
+    }
+
+    @Test
+    fun mandatoryEntertainmentPackagesAreConfigured() {
+        assertEquals(
+            setOf("tv.danmaku.bili", "com.bilibili.app.in", "com.xingin.xhs"),
+            RestrictionConfig.MANDATORY_PACKAGES
+        )
     }
 }

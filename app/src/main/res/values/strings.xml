@@ -23,6 +23,7 @@
     <string name="restriction_app_picker_title">选择需要限制的应用</string>
     <string name="restriction_app_picker_empty">没有找到可启动的应用</string>
     <string name="restriction_picker_save">保存选择</string>
+    <string name="restriction_mandatory_app">该应用为强制受限，不能取消</string>
     <string name="restriction_status_restricted">受限</string>
     <string name="restriction_status_waiting">等待中 · %1$s</string>
     <string name="restriction_status_open">限时开放 · %1$s</string>

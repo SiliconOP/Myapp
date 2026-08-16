@@ -19,4 +19,11 @@ enum class RequestResult { STARTED, NOT_SELECTED, ALREADY_ACTIVE, INVALID_DURATI
 object RestrictionConfig {
     const val WAIT_DURATION_MS = 5 * 60 * 1000L
     val OPEN_DURATION_OPTIONS_MINUTES = listOf(5, 15, 30, 60)
+
+    /** 必须始终处于受限列表的娱乐应用包名（覆盖哔哩哔哩常见包名变体）。 */
+    val MANDATORY_PACKAGES = setOf(
+        "tv.danmaku.bili",
+        "com.bilibili.app.in",
+        "com.xingin.xhs"
+    )
 }

@@ -18,8 +18,14 @@ class RestrictionStore(context: Context) {
     }
 
     @Synchronized
-    fun selectedPackages(): Set<String> =
-        preferences.getStringSet(KEY_SELECTED_PACKAGES, emptySet()).orEmpty().toSet()
+    fun selectedPackages(): Set<String> {
+        val stored = preferences.getStringSet(KEY_SELECTED_PACKAGES, emptySet()).orEmpty().toSet()
+        val mandatory = RestrictionConfig.MANDATORY_PACKAGES
+        if (!stored.containsAll(mandatory)) {
+            preferences.edit().putStringSet(KEY_SELECTED_PACKAGES, stored + mandatory).apply()
+        }
+        return stored + mandatory
+    }
 
     /** 等待或开放中的应用保持选中，避免通过取消选择绕过当前申请。 */
     @Synchronized
@@ -28,7 +34,7 @@ class RestrictionStore(context: Context) {
             val phase = status(packageName, nowEpochMs)?.phase
             phase == RestrictionPhase.WAITING || phase == RestrictionPhase.OPEN
         }
-        val finalSelection = requested + locked
+        val finalSelection = requested + locked + RestrictionConfig.MANDATORY_PACKAGES
         preferences.edit().putStringSet(KEY_SELECTED_PACKAGES, finalSelection).commit()
         return finalSelection
     }

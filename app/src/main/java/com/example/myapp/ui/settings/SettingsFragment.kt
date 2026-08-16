@@ -154,17 +154,28 @@ class SettingsFragment : Fragment() {
         }
         val selected = store.selectedPackages().toMutableSet()
         val checked = apps.map { it.packageName in selected }.toBooleanArray()
-        AlertDialog.Builder(requireContext())
+        lateinit var dialog: AlertDialog
+        val builder = AlertDialog.Builder(requireContext())
             .setTitle(R.string.restriction_app_picker_title)
             .setMultiChoiceItems(apps.map { it.label }.toTypedArray(), checked) { _, which, isChecked ->
-                if (isChecked) selected += apps[which].packageName else selected -= apps[which].packageName
+                val packageName = apps[which].packageName
+                if (packageName in RestrictionConfig.MANDATORY_PACKAGES && !isChecked) {
+                    selected += packageName
+                    dialog.listView?.setItemChecked(which, true)
+                    Toast.makeText(requireContext(), R.string.restriction_mandatory_app, Toast.LENGTH_SHORT).show()
+                } else if (isChecked) {
+                    selected += packageName
+                } else {
+                    selected -= packageName
+                }
             }
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.restriction_picker_save) { _, _ ->
                 store.updateSelectedPackages(selected)
                 refresh()
             }
-            .show()
+        dialog = builder.create()
+        dialog.show()
     }
 
     private fun showDurationDialog(row: RestrictedAppRow) {

@@ -33,10 +33,10 @@ class ReportFragment : Fragment() {
 
     companion object {
         private const val TAG = "ReportFragment"
-        private const val BRIEF_URL = "https://siliconop.github.io/DailyBrief"
+        private const val BRIEF_URL = "https://siliconop.github.io/MyDailyBrief/"
         // 显示本地 HTML 时的基准地址：必须带结尾斜杠，
         // 否则 archive.html 这类相对链接会被解析成 https://siliconop.github.io/archive.html（404）
-        private const val BRIEF_BASE_URL = "https://siliconop.github.io/DailyBrief/"
+        private const val BRIEF_BASE_URL = "https://siliconop.github.io/MyDailyBrief/"
     }
 
     private var localStorage: LocalStorage? = null

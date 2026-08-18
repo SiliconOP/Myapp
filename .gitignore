@@ -15,3 +15,8 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# 私有课程资料：本地保留，不上传 GitHub
+/app/src/main/assets/md/市场风险/
+/app/src/main/assets/md/信用风险/
+/app/src/main/assets/md/操作风险/

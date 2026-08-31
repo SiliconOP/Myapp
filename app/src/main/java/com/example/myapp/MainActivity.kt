@@ -9,16 +9,18 @@ import androidx.fragment.app.Fragment
 import com.example.myapp.ui.courses.CoursesFragment
 import com.example.myapp.ui.report.ReportFragment
 import com.example.myapp.ui.settings.SettingsFragment
+import com.example.myapp.ui.sop.SopFragment
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import java.io.File
 
 /**
- * 应用主界面：负责三个底部导航页面之间的切换。
+ * 应用主界面：负责四个底部导航页面之间的切换。
  */
 class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val TAG_COURSES = "courses"
+        private const val TAG_SOP = "sop"
         private const val TAG_REPORT = "report"
         private const val TAG_SETTINGS = "settings"
     }
@@ -41,6 +43,7 @@ class MainActivity : AppCompatActivity() {
         bottomNavigation.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.nav_courses -> showFragment(TAG_COURSES) { CoursesFragment() }
+                R.id.nav_sop -> showFragment(TAG_SOP) { SopFragment() }
                 R.id.nav_report -> showFragment(TAG_REPORT) { ReportFragment() }
                 R.id.nav_settings -> showFragment(TAG_SETTINGS) { SettingsFragment() }
             }

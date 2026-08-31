@@ -5,6 +5,10 @@
         android:icon="@drawable/ic_menu_book"
         android:title="@string/tab_courses" />
     <item
+        android:id="@+id/nav_sop"
+        android:icon="@drawable/ic_sop"
+        android:title="@string/tab_sop" />
+    <item
         android:id="@+id/nav_report"
         android:icon="@drawable/ic_report"
         android:title="@string/tab_report" />

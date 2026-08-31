@@ -3,12 +3,23 @@
 
     <!-- 底部导航栏 -->
     <string name="tab_courses">课程</string>
+    <string name="tab_sop">SOP</string>
     <string name="tab_report">日报</string>
     <string name="tab_settings">设置</string>
 
     <!-- 课程页 -->
     <string name="courses_back">返回</string>
     <string name="courses_empty">这个文件夹里还没有内容</string>
+
+    <!-- SOP 页 -->
+    <string name="sop_title">生活 SOP</string>
+    <string name="sop_file_not_selected">选择一份 Markdown，生成专属的 SOP 展示界面</string>
+    <string name="sop_file_privacy_hint">文件只在本机读取，不会上传或加入课程目录</string>
+    <string name="sop_choose_file">选择 SOP 文件</string>
+    <string name="sop_change_file">更换文件</string>
+    <string name="sop_reload">重新读取</string>
+    <string name="sop_read_failed">无法读取这份文件，请重新选择</string>
+    <string name="sop_file_loaded">已读取：%1$s</string>
 
     <!-- 设置页 -->
     <string name="settings_hint">这里是设置页，后续在这里放置应用设置项</string>

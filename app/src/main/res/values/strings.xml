@@ -13,12 +13,12 @@
 
     <!-- SOP 页 -->
     <string name="sop_title">生活 SOP</string>
-    <string name="sop_file_not_selected">选择一份 Markdown，生成专属的 SOP 展示界面</string>
-    <string name="sop_file_privacy_hint">文件只在本机读取，不会上传或加入课程目录</string>
-    <string name="sop_choose_file">选择 SOP 文件</string>
-    <string name="sop_change_file">更换文件</string>
-    <string name="sop_reload">重新读取</string>
-    <string name="sop_read_failed">无法读取这份文件，请重新选择</string>
+    <string name="sop_file_not_selected">本机还没有 SOP 文件</string>
+    <string name="sop_file_privacy_hint">导入后会保存到 App 私有目录，不会上传或加入课程目录</string>
+    <string name="sop_choose_file">导入 SOP 文件</string>
+    <string name="sop_change_file">导入新文件</string>
+    <string name="sop_reload">重新读取本地文件</string>
+    <string name="sop_read_failed">无法读取本地 SOP，请重新导入</string>
     <string name="sop_file_loaded">已读取：%1$s</string>
 
     <!-- 设置页 -->

@@ -20,24 +20,24 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import com.example.myapp.R
+import com.example.myapp.data.SopLocalDocument
+import com.example.myapp.data.SopLocalStore
 import com.example.myapp.data.SopRecommendation
 import com.google.android.material.button.MaterialButton
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
 
 /**
- * 独立 SOP 阅读页。正文由用户通过系统文件选择器授权读取，
+ * 独立 SOP 阅读页。正文保存到 App 私有目录，
  * 不进入课程 Markdown 目录，也不会上传到网络。
  */
 class SopFragment : Fragment() {
 
     companion object {
-        private const val PREFERENCES_NAME = "sop_reader_prefs"
-        private const val KEY_DOCUMENT_URI = "document_uri"
         private const val TEMPLATE_URL = "file:///android_asset/sop/sop_template.html"
-        private const val MAX_DOCUMENT_CHARS = 2_000_000
     }
 
+    private lateinit var localStore: SopLocalStore
     private var webView: WebView? = null
     private var progressBar: ProgressBar? = null
     private var emptyLayout: LinearLayout? = null
@@ -52,14 +52,7 @@ class SopFragment : Fragment() {
 
     private val documentPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@registerForActivityResult
-        runCatching {
-            requireContext().contentResolver.takePersistableUriPermission(
-                uri,
-                Intent.FLAG_GRANT_READ_URI_PERMISSION
-            )
-        }
-        preferences().edit().putString(KEY_DOCUMENT_URI, uri.toString()).apply()
-        loadDocument(uri)
+        importDocument(uri)
     }
 
     override fun onCreateView(
@@ -71,6 +64,7 @@ class SopFragment : Fragment() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        localStore = SopLocalStore(requireContext())
         webView = view.findViewById(R.id.sop_webview)
         progressBar = view.findViewById(R.id.sop_progress)
         emptyLayout = view.findViewById(R.id.sop_empty_layout)
@@ -82,7 +76,7 @@ class SopFragment : Fragment() {
         val chooseFile = View.OnClickListener { openDocumentPicker() }
         view.findViewById<ImageButton>(R.id.btn_sop_choose).setOnClickListener(chooseFile)
         view.findViewById<MaterialButton>(R.id.btn_sop_empty_choose).setOnClickListener(chooseFile)
-        reloadButton?.setOnClickListener { selectedDocumentUri()?.let(::loadDocument) }
+        reloadButton?.setOnClickListener { loadLocalDocument() }
 
         webView?.apply {
             settings.javaScriptEnabled = true
@@ -121,48 +115,60 @@ class SopFragment : Fragment() {
             }
         }
 
-        val selected = selectedDocumentUri()
-        if (selected == null) showEmptyState() else loadDocument(selected)
+        if (localStore.hasDocument()) loadLocalDocument() else showEmptyState()
     }
 
     override fun onHiddenChanged(hidden: Boolean) {
         super.onHiddenChanged(hidden)
-        if (!hidden && view != null) selectedDocumentUri()?.let(::loadDocument)
+        if (!hidden && view != null && ::localStore.isInitialized && localStore.hasDocument()) {
+            loadLocalDocument()
+        }
     }
 
     private fun openDocumentPicker() {
         documentPicker.launch(arrayOf("text/markdown", "text/plain", "text/*", "application/octet-stream"))
     }
 
-    private fun selectedDocumentUri(): Uri? = preferences()
-        .getString(KEY_DOCUMENT_URI, null)
-        ?.let(Uri::parse)
-
-    private fun preferences() = requireContext().getSharedPreferences(PREFERENCES_NAME, 0)
-
-    private fun loadDocument(uri: Uri) {
+    /** 导入时复制到 App 私有目录，之后不再依赖原文件或系统授权。 */
+    private fun importDocument(uri: Uri) {
         val version = ++loadVersion
         showLoadingState()
         val appContext = requireContext().applicationContext
+        val importedName = displayName(uri)
         Thread {
             val result = runCatching {
-                appContext.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { reader ->
-                    val text = reader.readText()
-                    require(text.length <= MAX_DOCUMENT_CHARS) { "SOP file is too large" }
-                    text
-                } ?: error("Unable to open SOP document")
+                val markdown = appContext.contentResolver.openInputStream(uri)
+                    ?.bufferedReader(Charsets.UTF_8)
+                    ?.use { it.readText() }
+                    ?: error("Unable to open SOP document")
+                localStore.save(markdown, importedName)
+                localStore.read() ?: error("Unable to save SOP document")
             }
             view?.post {
                 if (!isAdded || version != loadVersion) return@post
-                result.onSuccess { markdown ->
-                    filenameView?.text = getString(R.string.sop_file_loaded, displayName(uri))
-                    reloadButton?.visibility = View.VISIBLE
-                    queueDocument(markdown)
-                }.onFailure {
-                    showReadError()
-                }
+                result.onSuccess(::showDocument).onFailure { showReadError() }
             }
         }.start()
+    }
+
+    private fun loadLocalDocument() {
+        val version = ++loadVersion
+        showLoadingState()
+        Thread {
+            val result = runCatching {
+                localStore.read() ?: error("No local SOP document")
+            }
+            view?.post {
+                if (!isAdded || version != loadVersion) return@post
+                result.onSuccess(::showDocument).onFailure { showReadError() }
+            }
+        }.start()
+    }
+
+    private fun showDocument(document: SopLocalDocument) {
+        filenameView?.text = getString(R.string.sop_file_loaded, document.displayName)
+        reloadButton?.visibility = View.VISIBLE
+        queueDocument(document.markdown)
     }
 
     private fun queueDocument(markdown: String) {

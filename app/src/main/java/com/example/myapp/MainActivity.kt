@@ -1,26 +1,19 @@
 package com.example.myapp
 
-import android.Manifest
-import android.content.Intent
 import android.os.Bundle
-import android.content.pm.PackageManager
-import android.os.Build
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import com.example.myapp.ui.courses.CoursesFragment
-import com.example.myapp.data.PunishmentManager
-import com.example.myapp.service.UsageMonitorService
 import com.example.myapp.ui.report.ReportFragment
 import com.example.myapp.ui.settings.SettingsFragment
-import com.example.myapp.ui.usage.UsageFragment
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import java.io.File
 
 /**
- * 应用主界面：负责四个底部导航页面之间的切换。
+ * 应用主界面：负责三个底部导航页面之间的切换。
  */
 class MainActivity : AppCompatActivity() {
 
@@ -28,28 +21,13 @@ class MainActivity : AppCompatActivity() {
         private const val TAG_COURSES = "courses"
         private const val TAG_REPORT = "report"
         private const val TAG_SETTINGS = "settings"
-        private const val TAG_USAGE = "usage"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        removeRetiredFeatureData()
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
-
-        // 初始化使用情况同步与娱乐限制，并申请前台服务通知权限
-        PunishmentManager.init(this)
-        if (Build.VERSION.SDK_INT >= 33 &&
-            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
-            PackageManager.PERMISSION_GRANTED
-        ) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 100)
-        }
-
-        // 前台常驻服务：防止被滑动清除后影响闹钟结算与娱乐限制
-        ContextCompat.startForegroundService(
-            this,
-            Intent(this, UsageMonitorService::class.java)
-        )
 
         // 处理系统栏：只给根布局留出顶部和左右的空间；
         // 底部交给 BottomNavigationView 自己处理，否则按钮下方会出现多余的空白
@@ -65,7 +43,6 @@ class MainActivity : AppCompatActivity() {
                 R.id.nav_courses -> showFragment(TAG_COURSES) { CoursesFragment() }
                 R.id.nav_report -> showFragment(TAG_REPORT) { ReportFragment() }
                 R.id.nav_settings -> showFragment(TAG_SETTINGS) { SettingsFragment() }
-                R.id.nav_usage -> showFragment(TAG_USAGE) { UsageFragment() }
             }
             true // 返回 true 表示本次选中已处理
         }
@@ -74,6 +51,14 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) {
             bottomNavigation.selectedItemId = R.id.nav_courses
         }
+    }
+
+    /** 清除旧版本遗留的限制配置、GitHub 凭据和屏幕使用记录。 */
+    private fun removeRetiredFeatureData() {
+        deleteSharedPreferences("restriction_prefs")
+        deleteSharedPreferences("usage_prefs")
+        deleteFile("punishment_state.json")
+        File(filesDir, "usage_records").deleteRecursively()
     }
 
     /**
